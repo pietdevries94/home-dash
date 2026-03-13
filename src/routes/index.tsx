@@ -1,22 +1,40 @@
-import { getAuth } from "home-assistant-js-websocket";
+import { like, useLiveQuery } from "@tanstack/react-db";
+import { useState } from "react";
+
+import { useDbCollections } from "../dbCollections/DbCollectionProvider";
 
 export default function Index() {
-  const doAuthStuff = async () => {
-    try {
-      await getAuth({
-        // oxlint-disable-next-line typescript/no-unsafe-assignment
-        hassUrl: import.meta.env.VITE_HASS_URL!,
-      });
-      history.replaceState(null, "", "/");
-    } catch (error) {
-      console.error("Failed to authenticate with Home Assistant", error);
-    }
-  };
-  void doAuthStuff();
+  const { entitiesCollection } = useDbCollections();
+
+  const [filter, setFilter] = useState("");
+
+  const { data, isLoading } = useLiveQuery(
+    (q) =>
+      q
+        .from({ entities: entitiesCollection })
+        .where(({ entities }) => like(entities.entity_id, `%${filter}%`))
+        .select(({ entities }) => ({ id: entities.entity_id, state: entities.state })),
+    [filter],
+  );
+
+  if (isLoading) return <div>Loading...</div>;
 
   return (
-    <div className="flex h-screen items-center justify-center">
-      <h1 className="text-4xl font-bold">Welcome to Home Dash!</h1>
-    </div>
+    <>
+      <input
+        value={filter}
+        onChange={(e) => {
+          setFilter(e.target.value);
+        }}
+        placeholder="Filter entities"
+      />
+      <ul>
+        {data.map((todo) => (
+          <li key={todo.id}>
+            {todo.id} || {todo.state}
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

@@ -18,5 +18,6 @@ export default defineConfig({
   rules: {
     // Not needed with React 17+
     "react/react-in-jsx-scope": "off",
+    "max-lines-per-function": "off",
   },
 });
