@@ -111,6 +111,6 @@ export function hassCollectionOptions<
   return {
     id: config.type,
     getKey,
-    sync: { sync },
+    sync: { sync, rowUpdateMode: "full" },
   };
 }
