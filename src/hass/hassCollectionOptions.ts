@@ -10,10 +10,11 @@ import {
   type UnsubscribeFunc,
 } from "home-assistant-js-websocket";
 
-export type HassFlatDomainService = HassService & { domain: string };
+export type HassFlatDomainService = HassService & { domain: string; target_name: string };
+export type HassEntityWithDomain = HassEntity & { domain: string };
 
 interface TypesMap {
-  entities: { bulk: { [key: string]: HassEntity }; single: HassEntity };
+  entities: { bulk: { [key: string]: HassEntityWithDomain }; single: HassEntityWithDomain };
   config: { bulk: { [key: string]: HassConfig }; single: HassConfig };
   services: { bulk: { [key: string]: HassFlatDomainService }; single: HassFlatDomainService };
 }
@@ -31,9 +32,9 @@ const getGetKey = <K extends CollectionType>(
   const getKeyMap: {
     [L in CollectionType]: (item: TypesMap[L]["single"]) => string;
   } = {
-    entities: (item: HassEntity) => item.entity_id,
+    entities: (item: HassEntityWithDomain) => item.entity_id,
     config: (_item: HassConfig) => "config",
-    services: (item: HassFlatDomainService) => `${item.domain}.${item.name}`,
+    services: (item: HassFlatDomainService) => `${item.domain}.${item.target_name}`,
   };
   return getKeyMap[type];
 };
@@ -46,7 +47,13 @@ const subscribe = <K extends CollectionType>(
   switch (type) {
     case "entities":
       return subscribeEntities(connection, (state) => {
-        onChange(state, getGetKey(type));
+        const entities = Object.fromEntries(
+          Object.entries(state).map(([entity_id, entity]) => {
+            const domain = entity_id.split(".")[0];
+            return [entity_id, { ...entity, domain } as HassEntityWithDomain];
+          }),
+        ) satisfies { [_: string]: HassEntityWithDomain };
+        onChange(entities, getGetKey(type));
       });
     case "config":
       return subscribeConfig(connection, (state) => {
@@ -57,8 +64,8 @@ const subscribe = <K extends CollectionType>(
         const getKey = getGetKey(type);
         const state = Object.fromEntries(
           Object.entries(services).flatMap(([domain, domainServices]) =>
-            Object.entries(domainServices).map(([_, serviceData]) => {
-              const service = Object.assign({ domain }, serviceData);
+            Object.entries(domainServices).map(([target_name, serviceData]) => {
+              const service = Object.assign({ domain, target_name }, serviceData);
               return [getKey(service), service];
             }),
           ),

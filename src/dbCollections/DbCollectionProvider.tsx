@@ -1,12 +1,16 @@
 import { createCollection, type Collection } from "@tanstack/db";
-import type { HassConfig, HassEntity } from "home-assistant-js-websocket";
+import type { HassConfig } from "home-assistant-js-websocket";
 import { createContext, useContext, useMemo } from "react";
 
-import { hassCollectionOptions, type HassFlatDomainService } from "../hass/hassCollectionOptions";
+import {
+  hassCollectionOptions,
+  type HassEntityWithDomain,
+  type HassFlatDomainService,
+} from "../hass/hassCollectionOptions";
 import { useHass } from "../hass/HassProvider";
 
 type DbCollectionContextType = {
-  entitiesCollection: Collection<HassEntity>;
+  entitiesCollection: Collection<HassEntityWithDomain>;
   servicesCollection: Collection<HassFlatDomainService>;
   configCollection: Collection<HassConfig>;
 };
