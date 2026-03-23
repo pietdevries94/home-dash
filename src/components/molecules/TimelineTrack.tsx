@@ -5,11 +5,11 @@ const DEBOUNCE_WAIT = 100;
 const MIN_LENGTH = 5;
 
 export interface TimelineTrackProps {
-  label: string;
   initialOffset?: number;
   initialLength?: number;
   snapToGrid?: number;
   onChange?: (offset: number, length: number) => void;
+  children?: React.ReactNode;
 }
 
 function snapAndClamp(value: number, min: number, max: number, snapToGrid?: number) {
@@ -18,11 +18,11 @@ function snapAndClamp(value: number, min: number, max: number, snapToGrid?: numb
 }
 
 export function TimelineTrack({
-  label,
   initialOffset = 0,
   initialLength = 20,
   snapToGrid,
   onChange,
+  children,
 }: TimelineTrackProps) {
   const snappedMinLength =
     snapToGrid === undefined ? MIN_LENGTH : Math.ceil(MIN_LENGTH / snapToGrid) * snapToGrid;
@@ -128,15 +128,15 @@ export function TimelineTrack({
   return (
     <div
       ref={trackRef}
-      className="relative h-10 w-full border-slate-500 bg-slate-600 not-last:border-b"
+      className="min-h-max rounded-default border-(length:--border-width-default) border-background bg-background-secondary p-1 font-body"
     >
       <div
         ref={chipRef}
         style={initialChipVariables}
         onPointerDown={handleMove}
-        className="absolute top-0 left-(--chip-offset) h-full w-(--chip-length) overflow-auto bg-blue-500 text-xs text-white select-none hover:cursor-grab"
+        className="relative ml-(--chip-offset) w-(--chip-length) overflow-auto rounded-default border-(length:--border-width-default) border-primary bg-secondary text-foreground-dark select-none hover:cursor-grab"
       >
-        <div className="h-full overflow-hidden">{label}</div>
+        {children}
         <div
           className="absolute top-0 left-0 h-full w-3 hover:cursor-ew-resize"
           onPointerDown={handleResize("left")}

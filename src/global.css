@@ -1,1 +1,19 @@
+@import url("https://fonts.googleapis.com/css2?family=Merriweather:ital,opsz,wght@0,18..144,300..900;1,18..144,300..900&display=swap");
 @import "tailwindcss";
+
+@theme {
+  --font-headings: "Merriweather", serif;
+  --font-body: "Merriweather", serif;
+
+  --color-primary: oklch(0.722 0.108 47.326);
+  --color-secondary: oklch(0.822 0.108 47.326);
+  --color-accent: oklch(0.794 0.037 178.965);
+  --color-background: oklch(0.307 0.043 202.338);
+  --color-background-secondary: oklch(0.371 0.043 202.236);
+  --color-background-body: oklch(0.2118 0.0359 202.338);
+  --color-foreground: oklch(0.95 0.008 47.326);
+  --color-foreground-dark: oklch(0.1901 0.0209 202.338);
+
+  --radius-default: 0.4rem;
+  --border-width-default: 2px;
+}
